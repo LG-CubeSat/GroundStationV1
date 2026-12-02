@@ -244,7 +244,7 @@
                         el('dropped').textContent = t.dropped_messages;
                         el('rejected').textContent = t.rejected_commands;
                         el('stack').textContent = Number.isFinite(t.minimum_stack_margin_words) ? t.minimum_stack_margin_words.toFixed(0) + ' words' : '—';
-                        el('record').textContent = JSON.stringify(t,null,2);
+                        el('record').textContent = JSON.stringify(d,null,2);
                     }
                     if(lastRequest && d.command_result && d.command_result.request_id===lastRequest.id) {
                         const labels = ['ADCS ACK','ADCS NACK','ADCS timeout','OBC route error','OBC queued'];

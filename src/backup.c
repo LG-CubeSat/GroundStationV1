@@ -16,6 +16,7 @@
 
 #define BACKUP_ADDRESS "data/telemetry_backup.txt"
 #define COPY_ADDRESS "data/telemetry_copy.txt"
+#define ONLINE_STORAGE "httpbin.org/post"
 
 static volatile sig_atomic_t keep_running = 0;
 
@@ -221,7 +222,7 @@ static CURLcode upload_telemetry(backup_context_t *context) {
 
     handle = curl_easy_init();
     if (handle) {
-        curl_rv = curl_easy_setopt(handle, CURLOPT_URL, "https://httpbin.org/post"); // still finding good storage - look into s3
+        curl_rv = curl_easy_setopt(handle, CURLOPT_URL, ONLINE_STORAGE); // still finding good storage - look into s3
         if (curl_rv != CURLE_OK) {
             curl_easy_cleanup(handle);
             curl_slist_free_all(headers);

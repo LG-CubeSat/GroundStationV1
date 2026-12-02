@@ -17,6 +17,7 @@
 
 #define HTTP_ADDRESS "127.0.0.1:8080"
 #define UI_HTML_ADDRESS "slop/slop.html"
+// #define UI_HTML_ADDRESS "src/ui.html"
 
 typedef struct {
     nng_mtx *mutex;

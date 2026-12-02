@@ -20,43 +20,21 @@
             - [ ] integrate avi filter?
                 - [ ] ask avi if its in the radio alr
         - [ ] parsing/decoding
-            - [ ] figure out wtf packet police is
+            - [x] figure out wtf packet police is
+            - [ ] integrate packet police
         - [ ] control center (website)
             - [x] learn how tf to use html
             - [x] build html from external file instead of giant string
             - [ ] human made ui
-            - [ ] display jpeg images
-            - [ ] crash recovery
-                - [ ] decompression as well once compression in backup system
-            - [x] research what an acds telemetry packet looks like
-                - found it
-                    uint64_t received_unix_us;
-                    uint64_t board_monotonic_us;
-                    uint32_t sequence;
-                    uint32_t sensor_valid_mask;
-                    uint32_t active_faults;
-                    uint8_t mode;
-                    uint8_t attitude_valid;
-                    uint8_t control_flags;
-                    uint8_t health_flags;
-                    float quaternion[4];
-                    float target_quaternion[4];
-                    float estimated_rate_rad_s[3];
-                    float gyro_bias_rad_s[3];
-                    float magnetic_field_t[3];
-                    float sun_vector_body[3];
-                    float sun_irradiance_w_m2;
-                    float confidence;
-                    float requested_torque_nm[3];
-                    float requested_dipole_a_m2[3];
-                    float achievable_torque_nm[3];
-                    float pointing_error_rad;
-                    uint32_t rejected_commands;
-                    uint32_t dropped_messages;
-                    uint32_t estimator_resets;
-                    uint32_t controller_errors;
-                    uint32_t mode_transitions;
-                    float minimum_stack_margin_words;
+                - [ ] poll from server **<- working on this rn**
+                - [ ] display data
+                - [ ] display status/errors
+                - [ ] send commands
+                - [ ] display images
+                - [ ] change over time
+                    - [ ] crash recovery
+                        - [ ] decompression as well once compression in backup system
+                - [ ] look cool
             - [x] put ALL this information on website
                 - wesley and/or claude alr did apparently
         - [ ] storage (backup)
@@ -64,27 +42,26 @@
                 - [x] able to recv acds telemetry and cmd result
                 - [x] store with separators - uint8 to hex surrounded with curly braces
             - [ ] look into s3
-            - [ ] timings (see tracking)
-                - save to hard drive when satellite in view (actively recieving)
-                - upload to internet when satellite out of range
-            - [ ] compression of files before storage
-                - upload in chunks (see timings)
     - [ ] tracking - like obc? how tf we doin this? computation or camera or what
-        - [ ] position - how tf
+        - [ ] ask about onboard star tracker
+        - [ ] position - onboard star tracker?
         - [ ] distance - radio time to send maybe?
         - [ ] speed - doppler shift says gemini?
+            - [ ] gonna need to ask radio for doppler shift
         - [ ] direction - onboard star tracker?
-            - actually can star tracker solve all these problems?
-            - if so is all the info just coming down with the telemetry?
-            - i sure hope so i dont want to do all this
-        - [ ] figure out when satellite in range and not, communicate to backup
+        - [ ] figure out when satellite in range and not, communicate to web & backup
+            - [ ] timings
+                - save to hard drive when satellite in view (actively recieving)
+                - upload to internet when satellite out of range
+                - [ ] compression of files before storage
+                    - upload in chunks
         - [ ] physical movement - need hardware to point antenna toward satellite
     - [x] command (uplink)
         - [x] control center (website)
         - [x] encoding
         - [x] sending (radio)
         - surely theres more than that
-    - [ ] monitioring (track satellite health)
+    - [x] monitioring (track satellite health)
         - would assume the information is in telemetry
     - look at build a cubesat for research?
 - Old tasks from nov 6 phase
@@ -99,7 +76,6 @@
     - [ ] Web: Crash Recovery
         - the web on startup needs to pull from backup storage (s3?)
         - originally in backup checklist instead of web? maayyybe look into that
+        - doesn't the web only display current information? should it display past information too?
     - [ ] Backup: Compression
         - shouldnt be too hard
-    - [x] merge wesley's flight integration
-    - [x] merge backup

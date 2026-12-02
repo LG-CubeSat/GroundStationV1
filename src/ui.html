@@ -5,10 +5,63 @@
         <title>
             LG Cubesat Ground Station
         </title>
+        <link rel="icon" type="image/x-icon" href="logo.png">
     </head>
+    <style>
+        body {
+            background-color: #ffffff;
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 64px;
+        }
+        h1 {
+            color:#000000;
+        }
+        p {
+            color:#000000;
+        }
+    </style>
     <body>
+        <h1>
+            LG Cubesat Ground Station
+        </h1>
+        <p>
+            Status:
+            <div id="status">
+                -
+            </div>
+            Packet #:
+            <div id="count">
+                0
+            </div>
+            ACDS #:
+            <div id="sequence">
+                0
+            </div>
+            Time since last packet (ms):
+            <div id="age">
+                0
+            </div>
+        </p>
         <script>
-
+            function set(id, value) {
+                document.getElementById(id).textContent = value;
+            }
+            async function request() {
+                try {
+                    const response = await fetch("/api/telemetry");
+                    if (!response.ok) {
+                        throw new Error(response.status + " " + response.statusText);
+                    }
+                    const data = await response.json();
+                    set("count", data.packets);
+                    set("age", data.age_ms);
+                    const telemetry = data.telemetry;
+                    set("sequence", data.sequence)
+                } catch(error) {
+                    set("status", error);
+                }
+            }
+            setInterval(request, 500);
         </script>
     </body>
 </html>
