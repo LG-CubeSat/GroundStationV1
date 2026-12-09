@@ -14,6 +14,8 @@
 #include "radio.h"
 
 static int use_sim;
+static int use_sdr;
+static FILE* sdr_path;
 static int receive_fd = -1;
 static int transmit_fd = -1;
 static struct sockaddr_in flight_address;
@@ -29,7 +31,21 @@ static int port_from_env(const char *name, int fallback) {
 
 int gs_radio_init(void) {
     const char *sim = getenv("GS_SIM_RF");
+    const char *sdr = getenv("GS_SDR_RF");
     use_sim = sim != NULL && strcmp(sim, "1") == 0;
+    use_sdr = sdr != NULL && strcmp(sdr, "1") == 0;
+
+    if (use_sim && use_sdr) return -1;
+    if (use_sdr) {
+        sdr_path = popen("python3 lib/radio/tools/rtl_lora_receive.py \\\n"
+                                  "  --capture-bin \"$PWD/build/lib/radio/rtl_iq_stream\" \\\n"
+                                  "  --center-hz 433125000 \\\n"
+                                  "  --capture-rate 2400000 \\\n"
+                                  "  --bandwidth 125000 \\\n"
+                                  "  --sf 7 \\\n"
+                                  "  --discover-sync \\\n", "r"); // random numbers
+        if (sdr_path == NULL) return -1;
+    }
     if (!use_sim) return 0;
 
     int downlink = port_from_env("GS_SIM_DOWNLINK_PORT", 5600);
@@ -59,7 +75,26 @@ error:
     return -1;
 }
 
+int sdr_receive_packet(uint8_t *buffer, uint16_t max_length) {
+    int length = 0;
+    char phy_crc_ok[6];
+    char packet[RADIO_MAX_PACKET_SIZE * 2 + 1];
+    int rv;
+    if (buffer == NULL || max_length == 0 || sdr_path == NULL) return -1;
+    rv = fscanf(sdr_path, "{\"length\": %d, \"phy_crc_ok\": %5[^,], \"payload_hex\": \"%480[0-9a-fA-F]\"}\n", &length, phy_crc_ok, packet);
+    if (rv != 3) {
+        if (rv == EOF) return 0;
+        return -1;
+    }
+    if (length > max_length) return -1;
+    if (strcmp(phy_crc_ok, "true") != 0) return -1;
+    for (int i = 0; i < length; i++) if (sscanf(&packet[i*2], "%hhx", &buffer[i]) != 1) return -1;
+    fprintf(stderr, "success receiving with rtl-sdr\n");
+    return length;
+}
+
 int gs_radio_receive_packet(uint8_t *buffer, uint16_t max_length) {
+    if (use_sdr) return sdr_receive_packet(buffer, max_length);
     if (!use_sim) return radio_receive_packet(buffer, max_length);
     if (buffer == NULL || max_length == 0) return -1;
     uint8_t packet[RADIO_MAX_PACKET_SIZE + 1];
@@ -84,6 +119,7 @@ int gs_radio_send_command(const uint8_t *payload, size_t length) {
 }
 
 void gs_radio_close(void) {
+    if (sdr_path != NULL) pclose(sdr_path);
     if (receive_fd >= 0) close(receive_fd);
     if (transmit_fd >= 0) close(transmit_fd);
     receive_fd = transmit_fd = -1;

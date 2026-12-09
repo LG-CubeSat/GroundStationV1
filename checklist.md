@@ -1,6 +1,6 @@
 # OLIVERS PERSONAL CHECKLIST
 ### goals (wesley and his claude)
-- [ ] Integrate Avi’s LPF, but modularly so it works with many GS Radios
+- [x] Integrate Avi’s LPF, but modularly so it works with many GS Radios
     - Oliver notes: ask radio software people abt this, also "modularly" is a vague term
 - [ ] Improve data storage (Isn’t it just a string log) add a parsing thread or something
     - Oliver notes: look into s3 and other storage
@@ -16,9 +16,9 @@
 ### goals (revised)
 - What does a ground station do? "TT&C"
     - [ ] telemetry (downlink)
-        - [ ] recieving (radio)
-            - [ ] integrate avi filter?
-                - [ ] ask avi if its in the radio alr
+        - [x] recieving (radio)
+            - [x] integrate avi filter?
+                - [x] ask avi if its in the radio alr
         - [ ] parsing/decoding
             - [x] figure out wtf packet police is
             - [ ] integrate packet police

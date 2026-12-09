@@ -374,8 +374,8 @@ int main(void) {
             state.command_result_at = nng_clock();
             nng_mtx_unlock(state.mutex);
         } else {
-            fprintf(stderr, "Dropping NNG telemetry of size %zu; expected %zu-byte struct\n",
-                    length, sizeof(telemetry));
+            fprintf(stderr, "Dropping NNG telemetry of unexpected size %zu\n",
+                    length);
         }
         nng_msg_free(message);
     }
