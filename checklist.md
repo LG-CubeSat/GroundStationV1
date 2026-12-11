@@ -35,8 +35,6 @@
                     - [ ] crash recovery
                         - [ ] decompression as well once compression in backup system
                 - [ ] look cool
-            - [x] put ALL this information on website
-                - wesley and/or claude alr did apparently
         - [ ] storage (backup)
             - [x] rework storage to use flight_protocol over serial
                 - [x] able to recv acds telemetry and cmd result
