@@ -1,8 +1,9 @@
+#include <pthread.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <pthread.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "nng/nng.h"
@@ -548,8 +549,9 @@ int main(void) {
         pthread_mutex_unlock(&context->counter_mutex);
 
         if (nng_msg_len(message) != sizeof(gs_adcs_telemetry_t) &&
-            nng_msg_len(message) != sizeof(gs_command_result_t)) {
-            fprintf(stderr, "Dropping packet of unexpected size: %zu\n", nng_msg_len(message));
+            nng_msg_len(message) != sizeof(gs_command_result_t) &&
+            strstr(nng_msg_body(message), ".jpg") != NULL) {
+            fprintf(stderr, "Dropping packet of unexpected type\n");
             nng_msg_full_free(&message);
             continue;
         }

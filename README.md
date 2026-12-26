@@ -163,6 +163,11 @@ The simulator radio defaults to UDP downlink 5600 and uplink
 5601. For alternate ports, set `RADIO_SIM_TX_PORT`/`RADIO_SIM_RX_PORT` on flight
 and matching `GS_SIM_DOWNLINK_PORT`/`GS_SIM_UPLINK_PORT` on `GSMain`.
 
+For an SSDV-only downlink simulation, start `GSMain` with `GS_SIM_RF=1`, then
+run `just ssdv-sim` (optionally pass a JPEG path as the first argument). The
+recipe encodes 214-byte SSDV packets and sends them through the simulator UDP
+downlink; it does not simulate the physical radio.
+
 `just test` remains a standalone serial fixture for GS development. It does
 not run the flight software or exercise the ADCS command loop. Use the live
 full-system simulator above for an end-to-end software check.

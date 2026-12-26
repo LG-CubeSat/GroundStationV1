@@ -21,6 +21,7 @@
 
 typedef struct {
     nng_socket publisher;
+    uint16_t prev_seq;
     ssdv_t decoder;
     ssdv_packet_info_t image;
     uint8_t *jpeg;
@@ -53,9 +54,10 @@ static int save_image(receive_context_t *context, const uint8_t *jpeg, size_t le
     char path[96];
     FILE *file = NULL;
     int saved_errno = 0;
+    int count;
 
     for (unsigned int attempt = 0; attempt < 1000U; ++attempt) {
-        int count = snprintf(path, sizeof(path), "ssdv-%08" PRIx32 "-%03u-%u.jpg",
+        count = snprintf(path, sizeof(path), "data/ssdv-%08" PRIx32 "-%03u-%u.jpg",
                              context->image.callsign, (unsigned int)context->image.image_id,
                              context->file_number++);
         if (count < 0 || (size_t)count >= sizeof(path)) {
@@ -81,6 +83,15 @@ static int save_image(receive_context_t *context, const uint8_t *jpeg, size_t le
         if (remove(path) != 0) perror("Removing incomplete SSDV file");
         return -1;
     }
+
+    nng_msg *message;
+    int rv = nng_msg_alloc(&message, count);
+    if (rv == 0) {
+        memcpy(nng_msg_body(message), path, count);
+        rv = nng_sendmsg(context->publisher, message, NNG_FLAG_NONBLOCK);
+        if (rv != 0) nng_msg_free(message);
+    }
+    if (rv != 0) fprintf(stderr, "Publishing latest SSDV image path failed: %s\n", nng_strerror(rv));
     fprintf(stderr, "Saved SSDV image: %s (%zu bytes)\n", path, length);
     return 0;
 }
@@ -197,6 +208,15 @@ static ccsds_status_t receive_packet(const uint8_t *packet, size_t length, void 
         fprintf(stderr, "Dropping packet without telemetry APID\n");
         return CCSDS_OK;
     }
+    if (context->prev_seq != 65535) {
+        if (view.metadata.sequence_count > context->prev_seq + 1 && !(view.metadata.sequence_count == 0 && context->prev_seq == 16383)) {
+            fprintf(stderr, "Warning: Skipped foward %d packets\n", view.metadata.sequence_count - context->prev_seq);
+        }
+        if (view.metadata.sequence_count < context->prev_seq + 1) {
+            fprintf(stderr, "Warning: Skipped backward %d packets, likely resync\n", context->prev_seq - view.metadata.sequence_count);
+        }
+    }
+    context->prev_seq = view.metadata.sequence_count;
 
     const uint8_t *payload = view.payload;
     size_t payload_length = view.payload_length;
@@ -271,7 +291,7 @@ int main(void) {
     uint8_t radio_buffer[RADIO_MAX_PACKET_SIZE];
     uint8_t packet_storage[CCSDS_SPACE_PACKET_MAX_TOTAL_SIZE];
     ccsds_stream_parser_t parser;
-    receive_context_t context = {.publisher = NNG_SOCKET_INITIALIZER};
+    receive_context_t context = {.publisher = NNG_SOCKET_INITIALIZER, .prev_seq = 65535};
     nng_socket commands = NNG_SOCKET_INITIALIZER;
     int publisher_open = 0, commands_open = 0;
     int result = EXIT_FAILURE, rv;

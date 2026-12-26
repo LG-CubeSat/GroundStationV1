@@ -11,6 +11,12 @@ build:
       -DCURL_USE_LIBPSL=OFF
     cmake --build build
 
+ssdv-sim image="slop/joi.jpg" callsign="TEST" image_id="1" interval="0.02":
+    cmake --build build --target SSDV
+    cc -std=c11 -Ilib/SSDV slop/ssdv_encoder.c build/libSSDV.a -o build/GroundStationSSDVEncoder
+    ./build/GroundStationSSDVEncoder -e -c "{{callsign}}" -i "{{image_id}}" -l 214 "{{image}}" build/ssdv-sim.ssdv
+    python3 tests/send_ssdv_sim.py --interval "{{interval}}" build/ssdv-sim.ssdv
+
 test:
     socat -d -d pty,rawer,link=/tmp/gs-tx pty,rawer,link=/tmp/gs-rx &
     until [ -e /tmp/gs-rx ]; do sleep 0.1; done

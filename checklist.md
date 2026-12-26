@@ -2,12 +2,13 @@
 ### goals (wesley and his claude)
 - [x] Integrate Avi’s LPF, but modularly so it works with many GS Radios
     - Oliver notes: ask radio software people abt this, also "modularly" is a vague term
-- [ ] Improve data storage (Isn’t it just a string log) add a parsing thread or something
+- [x] Improve data storage (Isn’t it just a string log) add a parsing thread or something
     - Oliver notes: look into s3 and other storage
-- [ ] Research what full satellite ground station software would look like.
+- [x] Research what full satellite ground station software would look like.
     - Oliver notes: thats very broad
-- [ ] In real GS, are there more parts? if there’s a big dish how do we change SW, etc
+- [x] In real GS, are there more parts? if there’s a big dish how do we change SW, etc
     - Oliver notes: idfk what im supposed to do here. dont we just need one radio? and havent the radio hardware guys worked really hard on it already?
+    - Oliver notes: Avi DSP and RTL-SDR receiver
 - [ ] Make changes to improve system accordingly
     - Oliver notes: yes obviously
 - [ ] Update the command controls to follow
@@ -19,27 +20,35 @@
         - [x] recieving (radio)
             - [x] integrate avi filter?
                 - [x] ask avi if its in the radio alr
-        - [ ] parsing/decoding
+        - [x] parsing/decoding
             - [x] figure out wtf packet police is
-            - [ ] integrate packet police
+            - [x] integrate packet police
         - [ ] control center (website)
             - [x] learn how tf to use html
             - [x] build html from external file instead of giant string
+            - [ ] improve current ui
+                - [x] display images
+                - [ ] history
+                    - [ ] crash recovery
+                    - [ ] backup decompression
             - [ ] human made ui
                 - [ ] poll from server **<- working on this rn**
                 - [ ] display data
                 - [ ] display status/errors
                 - [ ] send commands
                 - [ ] display images
-                - [ ] change over time
+                - [ ] history
                     - [ ] crash recovery
-                        - [ ] decompression as well once compression in backup system
+                    - [ ] backup decompression
                 - [ ] look cool
         - [ ] storage (backup)
             - [x] rework storage to use flight_protocol over serial
                 - [x] able to recv acds telemetry and cmd result
                 - [x] store with separators - uint8 to hex surrounded with curly braces
-            - [ ] look into s3
+            - [ ] s3
+                - [x] research
+                - [ ] buy
+                - [ ] implement
     - [ ] tracking - like obc? how tf we doin this? computation or camera or what
         - [ ] ask about onboard star tracker
         - [ ] position - onboard star tracker?
@@ -63,7 +72,7 @@
         - would assume the information is in telemetry
     - look at build a cubesat for research?
 - Old tasks from nov 6 phase
-    - [ ] Main: Packet Police
+    - [x] Main: Packet Police
         - so theres a branch called "packet police" in github, gonna check that mayb
         - so apparently its kinda integrated in main.c but maybe check through everything it does and make sure its working
     - [ ] Web: File Auto-embedder

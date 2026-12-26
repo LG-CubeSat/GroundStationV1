@@ -30,6 +30,7 @@ typedef struct {
     int have_command_result;
     char *html_ptr;
     size_t html_length;
+    char path[96];
 } web_state_t;
 
 static volatile sig_atomic_t keep_running = 1;
@@ -282,6 +283,12 @@ static int handle_request(struct mg_connection *connection) {
     }
     if (uri != NULL && strcmp(uri, "/api/telemetry") == 0)
         return send_telemetry(connection, state, head_only);
+    if (uri != NULL && (strcmp(uri, "/ssdv.jpg") == 0)) {
+        nng_mtx_lock(state->mutex);
+        mg_send_file(connection, state->path);
+        nng_mtx_unlock(state->mutex);
+        return 200;
+    }
     if (uri != NULL && (strcmp(uri, "/") == 0 || strcmp(uri, "/index.html") == 0))
         return send_response(connection, 200, "OK", "text/html; charset=utf-8",
                              state->html_ptr, state->html_length, head_only);
@@ -292,7 +299,7 @@ static int handle_request(struct mg_connection *connection) {
 }
 
 int main(void) {
-    static web_state_t state = {.html_length = 0};
+    static web_state_t state = {.html_length = 0, .path = "src/logo.png"};
     struct mg_callbacks callbacks = {.begin_request = handle_request};
     struct mg_context *server = NULL;
     const char *http_address = getenv("GS_HTTP_ADDRESS");
@@ -373,9 +380,14 @@ int main(void) {
             state.have_command_result = 1;
             state.command_result_at = nng_clock();
             nng_mtx_unlock(state.mutex);
+        } else if (strstr(nng_msg_body(message), ".jpg") != NULL) {
+            char path[96];
+            memcpy(&path, nng_msg_body(message), 96);
+            nng_mtx_lock(state.mutex);
+            snprintf(state.path, 96, "%s", path);
+            nng_mtx_unlock(state.mutex);
         } else {
-            fprintf(stderr, "Dropping NNG telemetry of unexpected size %zu\n",
-                    length);
+            fprintf(stderr, "Dropping NNG telemetry of unexpected type\n");
         }
         nng_msg_free(message);
     }

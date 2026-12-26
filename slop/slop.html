@@ -47,6 +47,18 @@
                 border-radius:8px;
                 overflow:auto
             }
+            .image-box {
+                width:200px;
+                height:300px;
+                overflow:hidden;
+            }
+            img {
+                width:100%;
+                height:100%;
+                object-fit:cover;
+                display:block;
+                border-radius:8px
+            }
             button {
                 background:#286b9c;
                 color:white;
@@ -201,6 +213,12 @@
             
         </p>
         <h2>
+            Current Decoded Image
+        </h2>
+        <div class="image-box">
+            <img id="image" src="ssdv.jpg" base-url="ssdv.jpg" alt="to be received">
+        </div>
+        <h2>
             Latest decoded record
         </h2>
         <pre id='record'>
@@ -208,11 +226,14 @@
         </pre>
         <script>
             const el = id => document.getElementById(id);
+            const img = document.getElementById("image");
+            const baseUrl = img.getAttribute("base-url")
             let lastRequest = null, linkCheck = null, lastPackets = 0, lastSampleUs = 0;
             const modes = ['BOOT','SAFE','DETUMBLE','SUN ACQUISITION','SUN POINTING','EARTH POINTING','SLEWING','TARGET POINTING','SCIENCE'];
             const vec = a => a.map(x => Number.isFinite(x) ? x.toPrecision(4) : '—').join(', ');
             async function refresh() {
                 try {
+                    img.src = `${baseUrl}?t=${Date.now()}`;
                     const r = await fetch('/api/telemetry',{cache:'no-store',signal:AbortSignal.timeout(5000)});
                     if(!r.ok) {
                         throw Error('HTTP ' + r.status);
@@ -283,12 +304,13 @@
                             el('command-status').textContent='Link check waiting: '+progress;
                         }
                     }
+
                 }
                 catch(e) {
                     el('status').textContent='Web connection unavailable: '+e.message;
                 }
                 finally {
-                    setTimeout(refresh,500);
+                    setTimeout(refresh, 500);
                 }
             }
             refresh();
