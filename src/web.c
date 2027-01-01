@@ -289,6 +289,10 @@ static int handle_request(struct mg_connection *connection) {
         nng_mtx_unlock(state->mutex);
         return 200;
     }
+    if (uri != NULL && (strcmp(uri, "/logo.png") == 0)) {
+        mg_send_file(connection, "slop/logo.png");
+        return 200;
+    }
     if (uri != NULL && (strcmp(uri, "/") == 0 || strcmp(uri, "/index.html") == 0))
         return send_response(connection, 200, "OK", "text/html; charset=utf-8",
                              state->html_ptr, state->html_length, head_only);
@@ -299,7 +303,7 @@ static int handle_request(struct mg_connection *connection) {
 }
 
 int main(void) {
-    static web_state_t state = {.html_length = 0, .path = "src/logo.png"};
+    static web_state_t state = {.html_length = 0, .path = "slop/diagram.png"};
     struct mg_callbacks callbacks = {.begin_request = handle_request};
     struct mg_context *server = NULL;
     const char *http_address = getenv("GS_HTTP_ADDRESS");
